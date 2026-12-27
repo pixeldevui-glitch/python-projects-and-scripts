@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "firework",
+    "t": 0.4
+  },
+  {
+    "kind": "firework",
+    "t": 3
+  },
+  {
+    "kind": "firework",
+    "t": 6
+  },
+  {
+    "kind": "firework",
+    "t": 9.2
+  },
+  {
+    "kind": "chime",
+    "t": 10.2
+  },
+  {
+    "kind": "firework",
+    "t": 12.6
+  },
+  {
+    "kind": "firework",
+    "t": 16
+  }
+]
