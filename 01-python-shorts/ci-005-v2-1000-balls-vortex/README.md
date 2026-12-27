@@ -1,4 +1,4 @@
-# CI-005-V2 — 1,000 Spheres Inside A Spinning 2027 Vortex! 🌀
+# CI-005-V2 — 1,000 Spheres Escape 3 Spinning Neon Rings! 🌀
 
 ## Run Animation
 ```bash

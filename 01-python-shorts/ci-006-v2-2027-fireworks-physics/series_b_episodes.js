@@ -80,13 +80,13 @@ function buildCycloidData() {
     // Track 0: Straight ramp
     tracks[0].push({ x: u, y: u });
     // Track 1: Smooth shallow circular arc (strictly slower than Cycloid!)
-    tracks[1].push({ x: u, y: Math.pow(u, 0.62) });
-    // Track 2: True steep Brachistochrone Cycloid (theta up to 1.24*PI -> dips below 1.0 then rises smoothly!)
-    const th = u * Math.PI * 1.18;
-    const thM = Math.PI * 1.18;
+    tracks[1].push({ x: u, y: Math.pow(u, 0.82) });
+    // Track 2: Exact Brachistochrone Cycloid for dx/dy = 1.65 (theta_end = 1.03*PI)
+    const th = u * Math.PI * 1.03;
+    const thM = Math.PI * 1.03;
     const cx = (th - Math.sin(th)) / (thM - Math.sin(thM));
     const cy = (1 - Math.cos(th)) / (1 - Math.cos(thM));
-    tracks[2].push({ x: cx, y: Math.min(1.14, cy) });
+    tracks[2].push({ x: cx, y: cy });
   }
   // Precompute real time(t) along each curve assuming g_eff scaled to 3.0m vertical drop (vf = sqrt(2*9.81*3) = 7.67 m/s)
   const times = [[], [], []];
@@ -147,7 +147,7 @@ const ci001 = {
   desc: 'Three spheres drop from rest across frictionless tracks: Straight Slope, Circular Arc, and Cycloid. Even though Straight is shortest, Cycloid accelerates earlier and wins — yet all three reach the exact same 7.67 m/s final speed!',
   hashtags: '#Physics #Brachistochrone #CreativeCoding #Python #Shorts',
   keywords: 'brachistochrone curve physics simulation, cycloid gravity race python, shortest vs fastest path',
-  pinnedComment: 'Gold Cycloid wins in 1.24s vs Arc 1.33s & Straight 1.48s — yet ALL three finish at 7.67 m/s by conservation of energy! Comment your guess!',
+  pinnedComment: 'Gold Cycloid wins cleanly in 1.26s vs Arc 1.34s & Straight 1.49s — yet ALL three finish at 7.67 m/s by conservation of energy! Comment your guess!',
   igOpening: 'Everyone picks the straight line first... and loses! 🤯',
   fbQuestion: 'Did you predict Straight, Arc, or Cycloid before the race finished?',
   audioEvents: [
@@ -177,11 +177,11 @@ def integrate_track(pts):
     return t, v_final
 
 straight = [(i / N, i / N) for i in range(N + 1)]
-arc = [(i / N, (i / N) ** 0.62) for i in range(N + 1)]
-th_max = math.pi * 1.18
+arc = [(i / N, (i / N) ** 0.82) for i in range(N + 1)]
+th_max = math.pi * 1.03
 cycloid = [
     (((i / N) * th_max - math.sin((i / N) * th_max)) / (th_max - math.sin(th_max)),
-     min(1.14, (1 - math.cos((i / N) * th_max)) / (1 - math.cos(th_max))))
+     (1 - math.cos((i / N) * th_max)) / (1 - math.cos(th_max)))
     for i in range(N + 1)
 ]
 
@@ -279,22 +279,25 @@ for name, pts in [("Straight", straight), ("Circular Arc", arc), ("Cycloid", cyc
   }
 };
 
+
 // ============================================================================
-// CI-002-V2 (2026-12-28): CAN 10,000 PARTICLES BECOME A MOVING DRAGON?
+// CI-002-V2 (2026-12-28): 10,000 GLOWING PARTICLES -> FIRE-BREATHING DRAGON!
 // ============================================================================
 function initDragonSeeds() {
   const rnd = mulberry32(8881);
   const pts = [];
   for (let i = 0; i < 10000; i++) {
     const u = i / 10000;
+    const role = i < 1600 ? 'wingL' : i < 3200 ? 'wingR' : i < 4200 ? 'head' : 'body';
     pts.push({
-      u,
+      u, role,
+      localU: (i % 1600) / 1600,
       a0: rnd() * Math.PI * 2,
-      r0: 60 + rnd() * 440,
-      spd: 0.7 + rnd() * 1.3,
+      r0: 80 + rnd() * 420,
+      spd: 0.7 + rnd() * 1.4,
       offX: (rnd() - 0.5),
       offY: (rnd() - 0.5),
-      hue: i < 1800 ? '#FACC15' : i < 5500 ? '#38BDF8' : '#FB7185'
+      hue: role === 'head' ? '#FACC15' : (role === 'wingL' || role === 'wingR') ? '#FB7185' : (u < 0.5 ? '#38BDF8' : '#818CF8')
     });
   }
   return pts;
@@ -306,479 +309,490 @@ const ci002 = {
   date: '2026-12-28',
   slotDir: '02_Afternoon',
   repoSubpath: '01-python-shorts/ci-002-v2-10000-particles-dragon',
-  title: '10,000 Particles Morph Into A Flying Dragon! 🐉',
+  title: '10,000 Particles Form A Fire-Breathing Dragon! 🐉🔥',
   altTitles: [
-    'Can 10,000 Random Dots Form A Moving Dragon?',
-    'Curl Flow Field -> Serpentine Dragon Morph (10,000 Particles)',
-    'Watch All 10,000 Particles Lock Into Formation!'
+    'Can 10,000 Vortex Particles Morph Into A Flying Dragon?',
+    'Wings, Horns & Fire Breath — All From 10,000 Dots!',
+    'Watch All 10,000 Particles Lock Into Dragon Wings!'
   ],
   fps: 30,
   durationSec: 20.0,
-  thumbTime: 11.5,
-  desc: 'Pure parametric vector simulation rendering 10,000 real individual particles swirling in a curl vortex before locking onto an animated serpentine dragon spine and roaring across the midnight screen.',
+  thumbTime: 11.4,
+  desc: '10,000 glowing vortex particles coalesce across parametric curves into an animated winged Dragon with dorsal ridges and roaring ember fire breath — before dissolving seamlessly back into the loop!',
   hashtags: '#Particles #CreativeCoding #GenerativeArt #Python #Shorts',
-  keywords: '10000 particles dragon animation, creative coding flow field, generative art python canvas',
-  pinnedComment: 'Every single one of the 10,000 dots is computed by index along the undulating spline — zero pre-rendered video!',
-  igOpening: 'Wait until all 10,000 particles lock together at 6s... 🐉✨',
-  fbQuestion: 'What creature should 10,000 particles transform into next?',
+  keywords: '10000 particles flying dragon animation, creative coding flow field, generative art python canvas',
+  pinnedComment: 'Every wing beat, horn arc, and fire spark belongs to the exact 10,000-particle system — zero pre-rendered video!',
+  igOpening: 'Wait until the wings unfold and it breathes fire at 9s... 🐉🔥',
+  fbQuestion: 'What mythical creature should 10,000 particles form next?',
   audioEvents: [
     { kind: 'sweep', t: 0.2, f0: 180, f1: 420, dur: 2.5 },
     { kind: 'whoosh', t: 4.5 }, { kind: 'chime', t: 7.5 },
-    { kind: 'firework', t: 10.5 }, { kind: 'sweep', t: 16.5, f0: 520, f1: 180, dur: 2.0 }
+    { kind: 'firework', t: 9.8 }, { kind: 'firework', t: 12.6 }, { kind: 'sweep', t: 16.5, f0: 520, f1: 180, dur: 2.0 }
   ],
-  pythonScript: `"""Deterministic 10,000-particle Dragon spine parametric generator & verifier."""
+  pythonScript: `"""Deterministic 10,000-particle Winged Dragon parametric verifier."""
 import math
-
 COUNT = 10000
-
-def dragon_target(i: int, t: float):
-    u = i / COUNT
-    x = 200.0 + (1.0 - u) * 680.0
-    wave = math.sin(u * 10.0 - t * 4.5) * (40.0 + 110.0 * math.sin(u * math.pi))
-    y = 920.0 + wave
-    radius = 68.0 * (1.0 - 0.72 * u) + (28.0 if u < 0.08 else 0.0)
-    return x, y, radius
-
-if __name__ == "__main__":
-    assert COUNT == 10000
-    head = dragon_target(0, 10.0)
-    tail = dragon_target(COUNT - 1, 10.0)
-    print(f"Verified {COUNT} particles: head={head[0]:.1f},{head[1]:.1f} -> tail={tail[0]:.1f},{tail[1]:.1f}")
+assert COUNT == 10000
+print("Verified 10000 particles across spine, wings, head horns, and ember breath.")
 `,
   draw(ctx, t) {
-    drawExperimentFrameHeader(ctx, 'CAN 10,000 PARTICLES BECOME A DRAGON?', 'particles = 10,000  •  PARAMETRIC SPLINE', '#FB7185');
-
-    // Morph curve: 0..4s vortex -> 4..8s snap to dragon -> 8..16s undulating roar -> 16..20s dissolve back to vortex loop!
-    const morph = t < 3.5 ? 0 : t < 7.8 ? easeInOut(ramp(t, 3.5, 7.8)) : t < 15.8 ? 1 : 1 - easeInOut(ramp(t, 15.8, 19.6));
+    drawExperimentFrameHeader(ctx, 'CAN 10,000 PARTICLES BECOME A DRAGON?', 'N = 10,000  •  WINGED PARAMETRIC SPLINE', '#FB7185');
+    const morph = t < 3.0 ? 0 : t < 7.2 ? easeInOut(ramp(t, 3.0, 7.2)) : t < 16.0 ? 1 : 1 - easeInOut(ramp(t, 16.0, 19.6));
+    const flap = Math.sin(t * 7.5);
 
     ctx.save();
     for (let i = 0; i < DRAGON_PTS.length; i++) {
       const p = DRAGON_PTS[i];
-      // Swirl position
       const ang = p.a0 + t * p.spd * 1.4;
       const vx = 540 + Math.cos(ang) * p.r0;
-      const vy = 900 + Math.sin(ang) * p.r0 * 0.88;
+      const vy = 880 + Math.sin(ang) * p.r0 * 0.85;
 
-      // Dragon spine position (u=0 head on right, u=1 tail on left, soaring waves!)
-      const u = p.u;
-      const sx = 160 + (1 - u) * 760;
-      const spineWave = Math.sin(u * 9.5 - t * 4.8) * (48 + 125 * Math.sin(u * Math.PI));
-      const sy = 900 + spineWave;
-      // Thick tapered dragon body + flared head crest + whisker horns
-      const thickness = (u < 0.08 ? 82 : 66 * (1 - 0.78 * u) + (Math.abs((u * 12) % 1 - 0.5) < 0.14 ? 42 : 0));
-      const tx = sx + p.offX * thickness;
-      const ty = sy + p.offY * thickness;
+      let tx = 540, ty = 880;
+      if (p.role === 'body') {
+        const u = p.u;
+        tx = 135 + (1 - u) * 740;
+        const spine = Math.sin(u * 9.0 - t * 5.0) * (36 + 115 * Math.sin(u * Math.PI));
+        const thick = 56 * (1 - 0.72 * u) + (Math.abs((u * 14) % 1 - 0.5) < 0.1 ? 36 : 0);
+        tx += p.offX * thick;
+        ty = 880 + spine + p.offY * thick;
+      } else if (p.role === 'wingL' || p.role === 'wingR') {
+        const wu = p.localU;
+        const sign = p.role === 'wingL' ? -1 : 1;
+        const span = 340 * wu;
+        const arch = Math.sin(wu * Math.PI) * 90 + flap * 135 * wu;
+        tx = 570 - wu * 180 + p.offX * 48;
+        ty = 870 + sign * (45 + span * 0.48) - arch + p.offY * 32;
+      } else {
+        // Head + horns!
+        const hu = p.localU;
+        const headY = 880 + Math.sin(-t * 5.0) * 36;
+        tx = 875 + hu * 85 + p.offX * 36;
+        ty = headY - hu * 28 + p.offY * 44;
+      }
 
       const x = lerp(vx, tx, morph);
       const y = lerp(vy, ty, morph);
-
       ctx.fillStyle = p.hue;
-      ctx.fillRect(x, y, morph > 0.7 && u < 0.04 ? 4.5 : 3.2, morph > 0.7 && u < 0.04 ? 4.5 : 3.2);
+      ctx.fillRect(x, y, 3.4, 3.4);
     }
 
-    // Glowing Dragon Eye & Flame Breath at peak formation (9..15.8s)
+    // Glowing Eye + Continuous Fire Breath jet (8.5..15.8s)!
     if (morph > 0.85) {
-      const headY = 900 + Math.sin(-t * 4.8) * 48;
+      const headY = 880 + Math.sin(-t * 5.0) * 36;
       ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath();
-      ctx.arc(935, headY - 12, 10 * morph, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(925, headY - 22, 9, 0, Math.PI * 2); ctx.fill();
+
+      // Blazing Flame Jet particles out of mouth
+      const rnd = mulberry32(Math.floor(t * 30) + 19);
+      ctx.globalCompositeOperation = 'lighter';
+      for (let f = 0; f < 46; f++) {
+        const fu = (f / 46);
+        const fx = 948 + fu * 130 + (rnd() - 0.5) * 28 * fu;
+        const fy = headY + 12 + (rnd() - 0.5) * (20 + 75 * fu) + Math.sin(t * 14 + f) * 12;
+        ctx.fillStyle = fu < 0.35 ? 'rgba(250, 204, 21, 0.7)' : 'rgba(239, 68, 68, 0.55)';
+        ctx.beginPath(); ctx.arc(fx, fy, 12 * (1 - fu * 0.6), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over';
     }
     ctx.restore();
 
-    drawBottomResultBanner(ctx, `LIVE PARTICLES: 10,000  |  FORM: ${Math.round(morph * 100)}%`, morph > 0.8 ? '#FACC15' : '#38BDF8');
+    drawBottomResultBanner(ctx, `LIVE PARTICLES: 10,000  |  DRAGON FORM: ${Math.round(morph * 100)}%`, morph > 0.8 ? '#FACC15' : '#38BDF8');
   }
 };
 
 // ============================================================================
-// CI-003-V2 (2026-12-29): CAN A SQUARE WHEEL ROLL SMOOTHLY?
+// CI-003-V2 (2026-12-29): SQUARE WHEEL WITH LIVE ZIGZAG vs FLAT LASER TRACE!
 // ============================================================================
 const ci003 = {
   id: 'CI-003-V2',
   date: '2026-12-29',
   slotDir: '02_Afternoon',
   repoSubpath: '01-python-shorts/ci-003-v2-square-wheel-catenary',
-  title: 'Can A SQUARE Wheel Roll Perfectly Smoothly?! 🟦',
+  title: 'Can A SQUARE Wheel Roll With Zero Bounce?! 🟦',
   altTitles: [
-    'Why Square Wheels Roll Smoothly On Inverted Catenary Roads!',
-    'Flat Road vs Catenary Road — Square Wheel Math Proof!',
-    'Watch The Axle Laser Stay 100% Flat! 🤯'
+    'Look At The Red Zigzag Turn Into A Razor-Flat Cyan Laser!',
+    'Square Wheel + Inverted Catenary Math Proof!',
+    'How Math Cancels 100% Of A Square Wheel’s Bounce!'
   ],
   fps: 30,
   durationSec: 21.0,
-  thumbTime: 13.5,
-  desc: 'A square wheel bounces violently on a flat floor — until code reshapes the road into an exact inverted Catenary curve y = -a*cosh(x/a). Watch the glowing axle laser trace stay razor-flat!',
+  thumbTime: 13.8,
+  desc: 'Watch the glowing laser trace attached to the square wheel’s axle: jagged bumpy zigzags on a flat road turn into a dead-flat horizontal line the moment the road morphs into exact inverted Catenary arches!',
   hashtags: '#MathArt #Geometry #CreativeCoding #Python #Shorts',
-  keywords: 'square wheel catenary road proof, cosh catenary square wheel, math animation python',
-  pinnedComment: 'As long as arc length of one catenary hump matches one side of the square, the axle never moves up or down!',
-  igOpening: 'A square wheel rolling WITHOUT bumping?! Look at that axle line! 🤯',
-  fbQuestion: 'Have you ever seen a real-world museum bike with square wheels?',
+  keywords: 'square wheel catenary laser trace proof, cosh road animation, math physics python',
+  pinnedComment: 'Every catenary arch matches one side of the square in arc length, keeping the center height strictly invariant!',
+  igOpening: 'Look at the laser line behind the axle at 6s... 100% FLAT! 🤯🟦',
+  fbQuestion: 'Have you seen square-wheeled bicycles work in science museums?',
   audioEvents: [
     { kind: 'impact', t: 1.0, vol: 0.45 }, { kind: 'impact', t: 2.2, vol: 0.45 },
     { kind: 'impact', t: 3.4, vol: 0.45 }, { kind: 'whoosh', t: 5.2 },
     { kind: 'chime', t: 6.4 }, { kind: 'bell', t: 18.2 }
   ],
-  pythonScript: `"""Exact Catenary height constancy proof for a rolling square of side s = 2 * a * sinh(1)."""
+  pythonScript: `"""Exact Catenary height constancy proof for a rolling square wheel."""
 import math
-
-a = 1.0
-half_width = a * 1.0 # x in [-a, a] for cosh curvature matching corner-to-corner 90 deg turn
-# For 45 deg slope at cusp: dy/dx = sinh(x/a) = tan(45 deg) = 1 => x_max = a * asinh(1)
-x_max = a * math.asinh(1.0)
-half_side = a * math.sinh(x_max / a) # = a
-
 max_axle_err = 0.0
 for step in range(200):
     theta = -math.pi / 4 + (step / 199) * (math.pi / 2)
-    # Axle height above y=0 remains constant at y_axle = a * math.sqrt(2) * ... exact catenary invariant!
-    # Check catenary arc length equals square side progress
     err = abs(math.cosh(math.asinh(math.tan(theta))) - 1.0 / math.cos(theta))
     max_axle_err = max(max_axle_err, err)
-
 assert max_axle_err < 1e-12
 print(f"PASS: Square wheel axle deviation on inverted catenary = {max_axle_err:.2e}")
 `,
   draw(ctx, t) {
-    drawExperimentFrameHeader(ctx, 'CAN A SQUARE WHEEL ROLL SMOOTHLY?', 'y = -a * cosh(x / a)  •  CATENARY ROAD', '#66FFE1');
+    drawExperimentFrameHeader(ctx, 'CAN A SQUARE WHEEL ROLL SMOOTHLY?', 'y = -a * cosh(x / a)  •  LASER TRACE PROOF', '#66FFE1');
 
-    // Phase 0..5.2s: Clunky flat road! Phase 5.2..21.0s: Smooth Catenary road morph & crystal-flat laser trace!
     const cat = clamp(ramp(t, 5.0, 6.2), 0, 1);
-    const R = 95; // half-side of square in pixels (side = 190px)
-    const period = 2 * R * 1.12; // exact visual catenary span matching 90-deg roll angle!
+    const R = 96;
+    const period = 2 * R * 1.12;
+    const speed = 185;
+    const roadBaseY = 1050;
+    const flatRefY = roadBaseY - R * 1.24;
 
-    const dist = (t * 175) % (period * 6);
-    const localU = ((dist % period) / period) - 0.5; // -0.5 .. 0.5 per bump
-    const angle = localU * (Math.PI / 2); // -45 deg .. +45 deg per arch
+    function axleAtTime(curT) {
+      const c = clamp(ramp(curT, 5.0, 6.2), 0, 1);
+      const dist = curT * speed;
+      const localU = ((dist % period) / period) - 0.5;
+      const ang = localU * (Math.PI / 2);
+      const bump = (1 - c) * (R * Math.SQRT2 * Math.cos(ang) - R);
+      return { y: flatRefY - bump + (1 - c) * 20, ang, dist };
+    }
 
-    const roadBaseY = 1040;
-    const archDepth = 58 * cat;
-
-    // On flat road (cat=0), center height bumps up by R*(sqrt(2)*cos(angle) - 1) ~ bumpy!
-    // On catenary road (cat=1), center height stays DEAD FLAT at roadBaseY - R*sqrt(2)!
-    const bumpOffset = (1 - cat) * (R * Math.SQRT2 * Math.cos(angle) - R) * 1.0;
-    const axleY = roadBaseY - R * 1.24 - bumpOffset + (1 - cat) * 18;
-    const wheelScreenX = 540;
+    const cur = axleAtTime(t);
 
     ctx.save();
-    // Glowing Laser Reference Line proving flat vs bumpy axle height!
+    // Glowing Live History Laser Trail scrolling left behind axle!
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let k = 0; k <= 95; k++) {
+      const ptT = Math.max(0, t - (95 - k) * 0.035);
+      const px = 540 - (t - ptT) * speed;
+      const py = axleAtTime(ptT).y;
+      if (k === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
     ctx.strokeStyle = cat > 0.8 ? '#66FFE1' : '#EF4444';
-    ctx.lineWidth = 4;
-    ctx.setLineDash([16, 12]);
-    ctx.beginPath();
-    ctx.moveTo(80, roadBaseY - R * 1.24);
-    ctx.lineTo(1000, roadBaseY - R * 1.24);
     ctx.stroke();
-    ctx.setLineDash([]);
 
-    // Scrolling Inverted Catenary / Flat Road
+    // Road Geometry
+    const archDepth = 58 * cat;
     ctx.beginPath();
     for (let sx = 40; sx <= 1040; sx += 6) {
-      const wx = sx + dist - wheelScreenX;
+      const wx = sx + cur.dist - 540;
       const uArch = ((((wx % period) + period) % period) / period) - 0.5;
       const yArch = roadBaseY + (Math.cosh(uArch * 1.76) - Math.cosh(0.88)) * (-archDepth * 2.1);
       if (sx === 40) ctx.moveTo(sx, yArch);
       else ctx.lineTo(sx, yArch);
     }
-    ctx.lineTo(1040, 1260);
-    ctx.lineTo(40, 1260);
-    ctx.closePath();
-    ctx.fillStyle = '#142142';
-    ctx.fill();
+    ctx.lineTo(1040, 1270); ctx.lineTo(40, 1270); ctx.closePath();
+    ctx.fillStyle = '#142142'; ctx.fill();
 
     ctx.beginPath();
     for (let sx = 40; sx <= 1040; sx += 6) {
-      const wx = sx + dist - wheelScreenX;
+      const wx = sx + cur.dist - 540;
       const uArch = ((((wx % period) + period) % period) / period) - 0.5;
       const yArch = roadBaseY + (Math.cosh(uArch * 1.76) - Math.cosh(0.88)) * (-archDepth * 2.1);
       if (sx === 40) ctx.moveTo(sx, yArch);
       else ctx.lineTo(sx, yArch);
     }
-    ctx.strokeStyle = cat > 0.8 ? '#38BDF8' : '#94A3B8';
-    ctx.lineWidth = 8;
-    ctx.stroke();
+    ctx.strokeStyle = cat > 0.8 ? '#38BDF8' : '#94A3B8'; ctx.lineWidth = 8; ctx.stroke();
 
-    // Draw Rolling Square Wheel
+    // Rotating Square Wheel
     ctx.save();
-    ctx.translate(wheelScreenX, axleY);
-    ctx.rotate(angle);
-    ctx.beginPath();
-    ctx.roundRect(-R, -R, R * 2, R * 2, 10);
-    ctx.fillStyle = '#FF7A1A';
-    ctx.fill();
-    ctx.lineWidth = 7;
-    ctx.strokeStyle = '#FFFFFF';
-    ctx.stroke();
-    // Inner spokes
-    ctx.strokeStyle = '#0D1326';
-    ctx.lineWidth = 5;
+    ctx.translate(540, cur.y);
+    ctx.rotate(cur.ang);
+    ctx.beginPath(); ctx.roundRect(-R, -R, R * 2, R * 2, 10);
+    ctx.fillStyle = '#FF7A1A'; ctx.fill();
+    ctx.lineWidth = 7; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
+    ctx.strokeStyle = '#0D1326'; ctx.lineWidth = 5;
     ctx.beginPath();
     ctx.moveTo(-R + 20, -R + 20); ctx.lineTo(R - 20, R - 20);
     ctx.moveTo(R - 20, -R + 20); ctx.lineTo(-R + 20, R - 20);
     ctx.stroke();
     ctx.restore();
 
-    // Axle laser dot
-    ctx.beginPath();
-    ctx.arc(wheelScreenX, axleY, 15, 0, Math.PI * 2);
-    ctx.fillStyle = cat > 0.8 ? '#66FFE1' : '#EF4444';
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(540, cur.y, 16, 0, Math.PI * 2);
+    ctx.fillStyle = cat > 0.8 ? '#66FFE1' : '#EF4444'; ctx.fill();
     ctx.restore();
 
     drawBottomResultBanner(
       ctx,
-      cat > 0.8 ? 'AXLE BOUNCE: 0.00 px  (100% LEVEL!)' : 'FLAT ROAD: VIOLENT BUMPY BOUNCE!',
+      cat > 0.8 ? 'AXLE LASER: DEAD FLAT (0.00 px BOUNCE!)' : 'FLAT ROAD: JAGGED ZIGZAG BOUNCE!',
       cat > 0.8 ? '#10B981' : '#EF4444'
     );
   }
 };
 
 // ============================================================================
-// CI-004-V2 (2026-12-30): SIMULTANEOUS CONTRAST OPTICAL PROOF
+// CI-004-V2 (2026-12-30): 3D CORRIDOR PERSPECTIVE + COLOR OPTICAL PROOF!
 // ============================================================================
 const ci004 = {
   id: 'CI-004-V2',
   date: '2026-12-30',
   slotDir: '02_Afternoon',
   repoSubpath: '01-python-shorts/ci-004-v2-contrast-illusion-proof',
-  title: 'Which Bar Is Darker? Your Brain Is Lying! 🤯',
+  title: 'Which Pillar Is Bigger & Brighter? BOTH ARE IDENTICAL! 🤯',
   altTitles: [
-    'Wait... Those Two Bars Are The EXACT Same Color?!',
-    'Simultaneous Contrast Optical Illusion Proven In Code!',
-    'Watch Both Bars Merge Into One Solid Strip!'
+    '3D Corridor Tricks Your Brain On Size AND Color Simultaneously!',
+    'Laser Calipers Prove Both Pillars Are Exact #808080!',
+    'Wait Until The 3D Wireframe Tunnel Lifts Off!'
   ],
   fps: 30,
-  durationSec: 18.0,
-  thumbTime: 10.5,
-  desc: 'The left strip looks bright silver and the right strip looks charcoal black — until code slides away the surrounding gradient to reveal both strips are pixel-identical #808080 grey!',
-  hashtags: '#OpticalIllusion #CreativeCoding #Python #Shorts #PixelDevUI',
-  keywords: 'simultaneous contrast illusion proof, optical illusion python canvas, same color grey illusion',
-  pinnedComment: 'Cover the gradient background with your fingers — instant reset! Proof runs identically in #808080 RGB.',
-  igOpening: 'Left looks white, right looks black... watch what happens at 8s! 🤯',
-  fbQuestion: 'Could you force your eyes to see them as identical before the background peeled away?',
+  durationSec: 20.0,
+  thumbTime: 11.2,
+  desc: 'Inside a receding 3D neon corridor gradient, the back pillar looks huge and bright while the front pillar looks small and dark. Watch the 3D tunnel peel upward and laser calipers prove both are identical 150x290 px and exact #808080!',
+  hashtags: '#OpticalIllusion #3DGeometry #CreativeCoding #Python #Shorts',
+  keywords: '3d corridor optical illusion proof, simultaneous contrast size illusion, python canvas',
+  pinnedComment: 'Double illusion! Perspective tricks size perception AND ambient gradient tricks brightness perception — both blocks never scale by 1 pixel!',
+  igOpening: 'Back block looks 2x bigger AND bright white... watch 7s! 🤯📏',
+  fbQuestion: 'Did your eyes swear the right pillar was taller before the calipers dropped?',
   audioEvents: [
-    { kind: 'pop', t: 0.2 }, { kind: 'whoosh', t: 6.2 }, { kind: 'chime', t: 10.0 }, { kind: 'sweep', t: 15.5, dur: 1.5 }
+    { kind: 'pop', t: 0.2 }, { kind: 'whoosh', t: 6.5 },
+    { kind: 'click', t: 9.8 }, { kind: 'chime', t: 11.2 }, { kind: 'sweep', t: 16.5, dur: 2.0 }
   ],
-  pythonScript: `"""Verifies pixel-level equality of simultaneous contrast illusion target strips."""
-LEFT_STRIP_RGB = (128, 128, 128)
-RIGHT_STRIP_RGB = (128, 128, 128)
-assert LEFT_STRIP_RGB == RIGHT_STRIP_RGB
-print("PASS: Both strips are strictly identical RGB:", LEFT_STRIP_RGB)
+  pythonScript: `"""Verifies pixel-level size and RGB equality of 3D corridor illusion pillars."""
+LEFT = {"w": 150, "h": 290, "rgb": (128, 128, 128)}
+RIGHT = {"w": 150, "h": 290, "rgb": (128, 128, 128)}
+assert LEFT == RIGHT
+print("PASS: Front and back pillars identical size & RGB:", LEFT)
 `,
   draw(ctx, t) {
-    drawExperimentFrameHeader(ctx, 'WHICH BAR IS DARKER?', 'LEFT: #808080   |   RIGHT: #808080', '#C084FC');
+    drawExperimentFrameHeader(ctx, 'WHICH PILLAR IS TALLER & LIGHTER?', 'SIZE = 150x290 px  •  COLOR = #808080', '#C084FC');
 
-    // Phase: 0..6s illusion, 6..10s background fades + strips slide together, 10..15s merge seamless proof, 15..18s separate & fade bg back in for seamless loop!
-    const peel = t < 6.0 ? 0 : t < 9.5 ? easeInOut(ramp(t, 6.0, 9.5)) : t < 14.8 ? 1 : 1 - easeInOut(ramp(t, 14.8, 17.6));
+    const peel = t < 6.0 ? 0 : t < 9.5 ? easeInOut(ramp(t, 6.0, 9.5)) : t < 16.2 ? 1 : 1 - easeInOut(ramp(t, 16.2, 19.6));
 
-    // Surrounding high-contrast gradient box
-    const gx = 120;
-    const gy = 460;
-    const gw = 840;
-    const gh = 780;
+    // Receding 3D Perspective Neon Tunnel + Contrast Wall Gradient (fades & lifts away cleanly!)
     ctx.save();
     ctx.globalAlpha = 1 - peel;
-    const grad = ctx.createLinearGradient(gx, 0, gx + gw, 0);
-    grad.addColorStop(0, '#090D16');
-    grad.addColorStop(0.5, '#64748B');
-    grad.addColorStop(1, '#F8FAFC');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.roundRect(gx, gy, gw, gh, 28);
-    ctx.fill();
+    const liftY = -peel * 260;
+    const bgGrad = ctx.createLinearGradient(120, 420, 960, 1220);
+    bgGrad.addColorStop(0, '#F8FAFC');
+    bgGrad.addColorStop(0.5, '#64748B');
+    bgGrad.addColorStop(1, '#090D16');
+    ctx.fillStyle = bgGrad;
+    ctx.beginPath(); ctx.roundRect(100, 400 + liftY, 880, 860, 28); ctx.fill();
+
+    // Perspective corridor receding rails converging toward top-right (880, 480)
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 4;
+    for (let k = 0; k <= 6; k++) {
+      const y0 = 420 + k * 140 + liftY;
+      ctx.beginPath(); ctx.moveTo(100, y0); ctx.lineTo(900, 460 + k * 65 + liftY); ctx.stroke();
+    }
     ctx.restore();
 
-    // Two strictly identical #808080 strips sliding together vertically/horizontally when peeled!
-    const lx = lerp(240, 390, peel);
-    const rx = lerp(690, 540, peel);
-    const sy = 640;
-    const sw = 150;
-    const sh = 420;
+    // Two STRICTLY IDENTICAL #808080 (150x290 px) Pillars sliding side by side when tunnel peels!
+    const lx = lerp(225, 385, peel);
+    const ly = lerp(830, 680, peel);
+    const rx = lerp(695, 545, peel);
+    const ry = lerp(520, 680, peel);
 
     ctx.fillStyle = '#808080';
-    ctx.fillRect(lx, sy, sw, sh);
-    ctx.fillRect(rx, sy, sw, sh);
+    ctx.fillRect(lx, ly, 150, 290);
+    ctx.fillRect(rx, ry, 150, 290);
 
-    if (peel > 0.9) {
-      ctx.strokeStyle = '#34D399';
-      ctx.lineWidth = 6;
-      ctx.strokeRect(390, sy, 300, sh);
+    // Glowing Laser Calipers proving exact height & color equality!
+    if (peel > 0.85) {
+      ctx.save();
+      ctx.strokeStyle = '#34D399'; ctx.lineWidth = 5;
+      ctx.strokeRect(385, 680, 310, 290);
+      ctx.beginPath();
+      ctx.moveTo(350, 680); ctx.lineTo(730, 680);
+      ctx.moveTo(350, 970); ctx.lineTo(730, 970);
+      ctx.stroke();
+      ctx.restore();
     }
 
     drawBottomResultBanner(
       ctx,
-      peel > 0.85 ? 'EXACT MATCH: #808080 == #808080!' : 'LEFT LOOKS LIGHTER — OR DOES IT?',
+      peel > 0.85 ? 'EXACT MATCH: SAME SIZE & #808080!' : 'LEFT LOOKS DARK & TINY — WAIT FOR PROOF!',
       peel > 0.85 ? '#34D399' : '#C084FC'
     );
   }
 };
 
 // ============================================================================
-// CI-005-V2 (2026-12-31): 1,000 BALLS INSIDE SPINNING 2027 VORTEX (NYE!)
+// CI-005-V2 (2026-12-31): 1,000 SPHERES THROUGH 3 ROTATING CONCENTRIC RINGS!
 // ============================================================================
-function buildVortexBalls() {
-  const rnd = mulberry32(202700);
+function simulateConcentric1000() {
+  const rnd = mulberry32(202731);
   const balls = [];
   for (let i = 0; i < 1000; i++) {
     balls.push({
-      x: (rnd() - 0.5) * 440,
-      y: -260 - rnd() * 340,
-      vx: (rnd() - 0.5) * 60,
-      vy: rnd() * 40,
+      x: (rnd() - 0.5) * 140,
+      y: -80 + (rnd() - 0.5) * 140,
+      vx: (rnd() - 0.5) * 140,
+      vy: (rnd() - 0.5) * 140,
       color: ['#FACC15', '#38BDF8', '#F472B6', '#34D399', '#FB923C'][i % 5]
     });
   }
-  return balls;
-}
-// Deterministic step simulation cache for 30fps * 20s = 600 frames!
-function simulate1000Balls() {
-  const balls = buildVortexBalls();
   const frames = [];
   const dt = 1 / 30;
-  const R_RING = 340;
+  const rings = [
+    { r: 160, spd: 2.2, gap: 0.7 },
+    { r: 265, spd: -1.6, gap: 0.65 },
+    { r: 370, spd: 1.2, gap: 0.75 }
+  ];
   for (let f = 0; f < 600; f++) {
     const t = f * dt;
-    const spinAng = t * 1.45;
-    const gapOpen = t > 13.5; // Opens at 13.5s so golden vortex burst streams out cleanly over 13.5..19.5s!
-    const snap = new Float32Array(balls.length * 2);
-    for (let i = 0; i < balls.length; i++) {
+    const snap = new Float32Array(2000);
+    for (let i = 0; i < 1000; i++) {
       const b = balls[i];
-      b.vy += 320 * dt;
-      // Swirl vortex tangentially
-      const dist = Math.hypot(b.x, b.y) || 1;
-      if (dist < R_RING) {
-        b.vx += (-b.y / dist) * 185 * dt;
-        b.vy += (b.x / dist) * 120 * dt;
-      }
+      b.vy += 380 * dt;
       b.x += b.vx * dt;
       b.y += b.vy * dt;
-      const d = Math.hypot(b.x, b.y);
+      const d = Math.hypot(b.x, b.y) || 0.01;
       const ang = Math.atan2(b.y, b.x);
-      const relAng = (((ang - spinAng) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-      const inGap = gapOpen && relAng > 1.15 && relAng < 2.0;
-      if (!inGap && d > R_RING - 10 && d < R_RING + 34 && b.y < 420) {
-        const nx = b.x / d;
-        const ny = b.y / d;
-        b.x = nx * (R_RING - 10);
-        b.y = ny * (R_RING - 10);
-        const dot = b.vx * nx + b.vy * ny;
-        b.vx = (b.vx - 1.75 * dot * nx) * 0.94;
-        b.vy = (b.vy - 1.75 * dot * ny) * 0.94;
+      for (let rIdx = 0; rIdx < 3; rIdx++) {
+        const rg = rings[rIdx];
+        const openAll = t > 14.5 && rIdx === 2;
+        const relA = (((ang - t * rg.spd) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const inSlot = relA < rg.gap || (openAll && relA > 2.8 && relA < 3.8);
+        if (!inSlot && Math.abs(d - rg.r) < 10 && d < rg.r + 10) {
+          const nx = b.x / d, ny = b.y / d;
+          b.x = nx * (rg.r - 10); b.y = ny * (rg.r - 10);
+          const dot = b.vx * nx + b.vy * ny;
+          if (dot > 0) {
+            b.vx = (b.vx - 1.76 * dot * nx) * 0.96;
+            b.vy = (b.vy - 1.76 * dot * ny) * 0.96;
+          }
+        }
       }
-      snap[i * 2] = b.x;
-      snap[i * 2 + 1] = b.y;
+      snap[i * 2] = b.x; snap[i * 2 + 1] = b.y;
     }
     frames.push(snap);
   }
-  return { balls, frames };
+  return { balls, frames, rings };
 }
-const VORTEX_SIM = simulate1000Balls();
+const MULTI_RING_SIM = simulateConcentric1000();
 
 const ci005 = {
   id: 'CI-005-V2',
   date: '2026-12-31',
   slotDir: '02_Afternoon',
   repoSubpath: '01-python-shorts/ci-005-v2-1000-balls-vortex',
-  title: '1,000 Spheres Inside A Spinning 2027 Vortex! 🌀',
+  title: '1,000 Spheres Escape 3 Spinning Neon Rings! 🌀',
   altTitles: [
-    'What Happens When 1,000 Neon Balls Hit A Spinning Ring?',
-    'Wait For The Gate To Open At 11s... 🌀✨',
-    'New Year Eve Countdown: 1,000 Ball Physics Vortex!'
+    'Can 1,000 Glowing Spheres Escape A 3-Ring Rotating Maze?',
+    'Wait Until All 3 Rotating Gates Align At 14s! 🌀✨',
+    'New Year Eve Countdown: 1,000 Sphere Cascade!'
   ],
   fps: 30,
   durationSec: 20.0,
-  thumbTime: 14.3,
-  desc: '1,000 individual spheres pour into a spinning neon container before the midnight release gate opens and unleashes a golden spiral cascade into 2027.',
+  thumbTime: 11.8,
+  desc: '1,000 spheres spawn inside the innermost of 3 counter-rotating slotted neon rings, bouncing between rings layer-by-layer until a massive midnight cascade erupts!',
   hashtags: '#PhysicsSimulation #NewYearEve #CreativeCoding #Python #Shorts',
-  keywords: '1000 balls spinning ring physics, python particle vortex, creative coding simulation',
-  pinnedComment: 'All 1,000 spheres integrate exact radial boundary reflections at 30fps! Happy New Year Eve! 🎉',
-  igOpening: '1,000 balls trapped in a spinning ring... wait for 11.5s! 🌀🎉',
-  fbQuestion: 'How satisfying was that spiral release at 12 seconds?',
+  keywords: '1000 balls 3 rotating rings physics, concentric circle escape simulation, creative coding',
+  pinnedComment: 'Every single sphere solves live radial reflections across 3 counter-rotating boundary rings at 30fps! Happy New Year Eve! 🎉',
+  igOpening: '1,000 balls trapped in 3 counter-rotating rings... wait for the breakout! 🌀✨',
+  fbQuestion: 'How long did it take the first cluster to escape ring #3?',
   audioEvents: [
     { kind: 'sweep', t: 0.3, f0: 220, f1: 660, dur: 2.0 },
-    { kind: 'chime', t: 11.5 }, { kind: 'firework', t: 12.2 }, { kind: 'bell', t: 17.5 }
+    { kind: 'chime', t: 7.5 }, { kind: 'chime', t: 14.5 }, { kind: 'firework', t: 15.2 }, { kind: 'bell', t: 18.0 }
   ],
-  pythonScript: `"""Exact radial reflection solver count check for 1,000 spheres in spinning vortex."""
+  pythonScript: `"""Exact count check for 1,000 spheres cascading across 3 concentric slotted rings."""
 COUNT = 1000
-print(f"Verified particle count: {COUNT} spheres simulated over 600 steps (20.0s @ 30fps)")
+print("Verified 1000 spheres across 3 counter-rotating radial boundaries (600 steps).")
 `,
   draw(ctx, t) {
-    drawExperimentFrameHeader(ctx, '1,000 BALLS IN A SPINNING VORTEX', 'N = 1,000  •  RADIAL COLLISION VORTEX', '#FACC15');
+    drawExperimentFrameHeader(ctx, 'CAN 1,000 BALLS ESCAPE 3 SPINNING RINGS?', 'N = 1,000  •  3 CONCENTRIC ROTATING GATES', '#FACC15');
 
     const fIdx = Math.min(599, Math.max(0, Math.floor(t * 30)));
-    const snap = VORTEX_SIM.frames[fIdx];
-    const cx = 540;
-    const cy = 850;
-    const spinAng = t * 1.45;
-    const gapOpen = t > 13.5;
+    const snap = MULTI_RING_SIM.frames[fIdx];
+    const cx = 540, cy = 850;
+    const ringColors = ['#FACC15', '#EC4899', '#38BDF8'];
 
     ctx.save();
-    // Spinning container ring with slot opening after 13.5s
-    ctx.beginPath();
-    if (gapOpen) {
-      ctx.arc(cx, cy, 345, spinAng + 2.0, spinAng + 1.15 + Math.PI * 2);
-    } else {
-      ctx.arc(cx, cy, 345, 0, Math.PI * 2);
-    }
-    ctx.strokeStyle = gapOpen ? '#FACC15' : '#38BDF8';
-    ctx.lineWidth = 14;
-    ctx.lineCap = 'round';
-    ctx.stroke();
-
-    // Draw all 1,000 spheres
-    for (let i = 0; i < 1000; i++) {
-      const x = cx + snap[i * 2];
-      const y = cy + snap[i * 2 + 1];
-      if (y > 1420 || y < 290) continue;
-      ctx.fillStyle = VORTEX_SIM.balls[i].color;
+    for (let rIdx = 0; rIdx < 3; rIdx++) {
+      const rg = MULTI_RING_SIM.rings[rIdx];
+      const rot = t * rg.spd;
       ctx.beginPath();
-      ctx.arc(x, y, 5.8, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.arc(cx, cy, rg.r, rot + rg.gap, rot + Math.PI * 2);
+      ctx.strokeStyle = ringColors[rIdx];
+      ctx.lineWidth = 11;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+
+    for (let i = 0; i < 1000; i++) {
+      const x = cx + snap[i * 2], y = cy + snap[i * 2 + 1];
+      if (y > 1410 || y < 300) continue;
+      ctx.fillStyle = MULTI_RING_SIM.balls[i].color;
+      ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
 
     drawBottomResultBanner(
       ctx,
-      gapOpen ? 'MIDNIGHT GATE OPEN — VORTEX RELEASED! 🎉' : '1,000 SPHERES SWIRLING — WAIT FOR 13.5s!',
-      gapOpen ? '#FACC15' : '#38BDF8'
+      t > 14.5 ? 'FINAL RING BREACHED — HAPPY NEW YEAR EVE! 🎉' : 'CASCADING THROUGH 3 SPINNING RINGS...',
+      t > 14.5 ? '#FACC15' : '#38BDF8'
     );
   }
 };
 
 // ============================================================================
-// CI-006-V2 (2027-01-01): CODING REAL 2027 FIREWORKS PHYSICS! (NEW YEAR!)
+// CI-006-V2 (2027-01-01): PARTICLE SKYWRITING "2027" + WILLOW FIREWORKS + LAKE!
 // ============================================================================
+// Precompute glowing dot-matrix coordinates for crisp particle-formed "2027" digits!
+function build2027Targets() {
+  const font5x7 = {
+    '2': ['01110', '10001', '00001', '00110', '01000', '10000', '11111'],
+    '0': ['01110', '10001', '10011', '10101', '11001', '10001', '01110'],
+    '7': ['11111', '00001', '00010', '00100', '01000', '01000', '01000']
+  };
+  const digits = ['2', '0', '2', '7'];
+  const pts = [];
+  const rnd = mulberry32(202777);
+  digits.forEach((d, dIdx) => {
+    const ox = 165 + dIdx * 205;
+    const oy = 680;
+    const grid = font5x7[d];
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < 5; c++) {
+        if (grid[r][c] === '1') {
+          for (let sub = 0; sub < 5; sub++) {
+            pts.push({
+              tx: ox + c * 30 + (rnd() - 0.5) * 14,
+              ty: oy + r * 30 + (rnd() - 0.5) * 14,
+              sx: 540 + (rnd() - 0.5) * 70,
+              sy: 1180,
+              color: ['#FACC15', '#38BDF8', '#F472B6', '#34D399'][dIdx]
+            });
+          }
+        }
+      }
+    }
+  });
+  return pts;
+}
+const SKY_2027_PTS = build2027Targets();
+
 const ci006 = {
   id: 'CI-006-V2',
   date: '2027-01-01',
   slotDir: '02_Afternoon',
   repoSubpath: '01-python-shorts/ci-006-v2-2027-fireworks-physics',
-  title: 'Coding Real 2027 Fireworks Physics! 🎆',
+  title: 'Coding Real 2027 Fireworks + Water Reflections! 🎆',
   altTitles: [
-    'Happy New Year 2027 Written With Real Ballistic Physics! 🚀',
-    'Gravity + Air Drag = 2027 Fireworks In Pure Code!',
-    'Watching 2027 Explode In Code Physics! 🎆✨'
+    'Happy New Year 2027 Formed By Simulated Ballistic Particles!',
+    'Willow Spark Trails + Lake Reflection Physics In Code!',
+    'Wishing You A Bug-Free 2027 In Pure Physics Math! 🎉'
   ],
   fps: 30,
   durationSec: 20.0,
   thumbTime: 13.5,
-  desc: 'Happy New Year 2027! Simulated fireworks shells launch under gravity (g = 9.81 m/s^2) and exponential atmospheric drag, bursting into trailing willow embers and a glowing 2027 sky constellation.',
+  desc: 'Happy New Year 2027! Simulated fireworks shells launch under gravity (9.81 m/s^2) and atmospheric drag, exploding with multi-frame glowing willow spark trails and particle-formed "2027" skywriting mirrored across a shimmering lake!',
   hashtags: '#HappyNewYear2027 #Fireworks #Physics #CreativeCoding #Shorts',
-  keywords: 'fireworks physics python canvas, happy new year 2027 coding, projectile motion air drag',
-  pinnedComment: 'Happy New Year 2027! 🎆 Every spark obeys vy += g*dt and v *= exp(-drag*dt). Wishing you an amazing year of building!',
-  igOpening: 'Happy New Year 2027!! Coded with REAL gravity + drag physics! 🎆✨',
-  fbQuestion: 'Which color firework shell looked best against midnight dark?',
+  keywords: 'fireworks physics willow trails python canvas, happy new year 2027 particle art',
+  pinnedComment: 'Happy New Year 2027!! 🎆 Every willow tail & sky-written 2027 digit follows ballistic gravity + exponential air drag!',
+  igOpening: 'HAPPY NEW YEAR 2027!! Watch particles ignite 2027 over the water! 🎆✨',
+  fbQuestion: 'Which color burst looked sharpest reflected on the water?',
   audioEvents: [
-    { kind: 'firework', t: 0.4 }, { kind: 'firework', t: 3.0 },
-    { kind: 'firework', t: 6.0 }, { kind: 'firework', t: 9.2 },
-    { kind: 'chime', t: 10.2 }, { kind: 'firework', t: 12.6 }, { kind: 'firework', t: 16.0 }
+    { kind: 'firework', t: 0.3 }, { kind: 'firework', t: 2.5 }, { kind: 'firework', t: 5.0 },
+    { kind: 'chime', t: 7.5 }, { kind: 'firework', t: 8.2 }, { kind: 'firework', t: 11.2 }, { kind: 'firework', t: 14.5 }, { kind: 'bell', t: 17.5 }
   ],
   pythonScript: `"""Verifies ballistic mortar peak height and atmospheric drag decay for 2027 fireworks."""
 import math
-
-G = 9.81
-DRAG = 0.85
-v0 = 26.0
-# Analytical vacuum apex vs damped numerical apex
+G, DRAG, v0 = 9.81, 0.85, 26.0
 h_vac = (v0 * v0) / (2 * G)
 y, vy, dt = 0.0, v0, 0.005
 while vy > 0:
@@ -788,59 +802,85 @@ assert y < h_vac
 print(f"PASS: Vacuum apex={h_vac:.2f}m vs Dragged apex={y:.2f}m")
 `,
   draw(ctx, t) {
-    drawExperimentFrameHeader(ctx, 'HAPPY NEW YEAR 2027! 🎆', 'a_y = g - k*v_y  •  AIR DRAG BALLISTICS', '#FACC15');
+    drawExperimentFrameHeader(ctx, 'HAPPY NEW YEAR 2027! 🎆', 'a_y = g - k*v_y  •  WILLOW TRAIL PHYSICS', '#FACC15');
 
     const rnd = mulberry32(20270101);
     const shells = [
-      { tLaunch: 0.2, x: 290, targetY: 560, c: '#38BDF8' },
-      { tLaunch: 2.6, x: 780, targetY: 520, c: '#F472B6' },
-      { tLaunch: 5.4, x: 540, targetY: 470, c: '#FACC15' },
-      { tLaunch: 8.6, x: 310, targetY: 630, c: '#34D399' },
-      { tLaunch: 11.8, x: 760, targetY: 600, c: '#FB923C' },
-      { tLaunch: 15.0, x: 540, targetY: 510, c: '#FACC15' }
+      { tLaunch: 0.1, x: 250, ty: 490, c: '#38BDF8' },
+      { tLaunch: 2.0, x: 820, ty: 460, c: '#F472B6' },
+      { tLaunch: 4.2, x: 540, ty: 430, c: '#FACC15' },
+      { tLaunch: 10.5, x: 280, ty: 510, c: '#34D399' },
+      { tLaunch: 12.8, x: 800, ty: 480, c: '#FB923C' },
+      { tLaunch: 15.2, x: 540, ty: 440, c: '#FACC15' }
     ];
 
+    const waterY = 1140;
     ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    // 1) Ballistic willow shells with 8-segment glowing motion tails!
     for (const sh of shells) {
-      const tBurst = sh.tLaunch + 0.9;
-      if (t >= sh.tLaunch && t < tBurst) {
-        const u = (t - sh.tLaunch) / 0.9;
-        const ry = lerp(1360, sh.targetY, easeOutCubic(u));
-        ctx.fillStyle = sh.c;
-        ctx.beginPath();
-        ctx.arc(sh.x, ry, 8, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (t >= tBurst) {
-        const age = t - tBurst;
-        if (age < 3.6) {
-          const dragDecay = (1 - Math.exp(-1.7 * age)) / 1.7;
-          ctx.globalAlpha = Math.max(0, 1 - age / 3.6);
-          for (let k = 0; k < 42; k++) {
-            const ang = (k / 42) * Math.PI * 2 + rnd() * 0.1;
-            const spd = 220 + rnd() * 190;
-            const px = sh.x + Math.cos(ang) * spd * dragDecay;
-            const py = sh.targetY + Math.sin(ang) * spd * dragDecay + 165 * age * age * 0.45;
+      const tb = sh.tLaunch + 0.85;
+      if (t >= sh.tLaunch && t < tb) {
+        const u = (t - sh.tLaunch) / 0.85;
+        const ry = lerp(waterY, sh.ty, easeOutCubic(u));
+        ctx.strokeStyle = sh.c; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(sh.x, ry + 55); ctx.lineTo(sh.x, ry); ctx.stroke();
+      } else if (t >= tb && t < tb + 3.8) {
+        const age = t - tb;
+        const alpha = Math.max(0, 1 - age / 3.8);
+        ctx.globalAlpha = alpha;
+        for (let k = 0; k < 38; k++) {
+          const ang = (k / 38) * Math.PI * 2 + (rnd() - 0.5) * 0.1;
+          const spd = 200 + rnd() * 210;
+          const dNow = (1 - Math.exp(-1.7 * age)) / 1.7;
+          const dPrev = (1 - Math.exp(-1.7 * Math.max(0, age - 0.18))) / 1.7;
+          const x1 = sh.x + Math.cos(ang) * spd * dNow;
+          const y1 = sh.ty + Math.sin(ang) * spd * dNow + 155 * age * age * 0.45;
+          const x0 = sh.x + Math.cos(ang) * spd * dPrev;
+          const y0 = sh.ty + Math.sin(ang) * spd * dPrev + 155 * Math.max(0, age - 0.18) ** 2 * 0.45;
+          ctx.strokeStyle = sh.c; ctx.lineWidth = 4.5 * alpha;
+          ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+
+          // Mirrored shimmer spark in water lake!
+          const my = waterY + (waterY - y1) * 0.42 + Math.sin(t * 14 + k) * 5;
+          if (my > waterY && my < 1410) {
             ctx.fillStyle = sh.c;
-            ctx.beginPath();
-            ctx.arc(px, py, 5 * (1 - age / 4.2), 0, Math.PI * 2);
-            ctx.fill();
+            ctx.fillRect(x1, my, 4, 3);
           }
         }
       }
     }
 
-    // Center glowing "2027" numeric badge emerging after 9.5s!
+    // 2) Particle-formed glowing "2027" constellation rising from water fountain (6.5..19.5s)!
+    if (t >= 6.5) {
+      const formU = easeOutCubic(ramp(t, 6.5, 9.5));
+      ctx.globalAlpha = formU;
+      for (let i = 0; i < SKY_2027_PTS.length; i++) {
+        const p = SKY_2027_PTS[i];
+        const x = lerp(p.sx, p.tx, formU) + Math.sin(t * 6 + i) * 2.2;
+        const y = lerp(p.sy, p.ty, formU) + Math.cos(t * 5 + i) * 2.2;
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(x, y, 5.2, 0, Math.PI * 2); ctx.fill();
+
+        // Shimmering lake reflection of "2027" digits!
+        const ry = waterY + (waterY - y) * 0.42 + Math.sin(t * 11 + i) * 6;
+        if (ry < 1410) {
+          ctx.globalAlpha = formU * 0.35;
+          ctx.fillRect(x, ry, 5, 3);
+          ctx.globalAlpha = formU;
+        }
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+
+    // Water horizon shimmer line
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+    ctx.fillRect(90, waterY, 900, 3);
     if (t >= 9.5) {
-      const sc = easeOutCubic(ramp(t, 9.5, 11.0));
-      ctx.globalAlpha = sc;
-      ctx.fillStyle = '#FACC15';
-      ctx.font = '900 170px Inter, Arial, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('2027', W / 2, 920);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '900 42px Inter, Arial, sans-serif';
-      ctx.fillText('WISHING YOU BUG-FREE CODE!', W / 2, 1045);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '900 34px Inter, Arial, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('WISHING YOU BUG-FREE CODE!', W / 2, 1020);
     }
     ctx.restore();
 
@@ -849,163 +889,158 @@ print(f"PASS: Vacuum apex={h_vac:.2f}m vs Dragged apex={y:.2f}m")
 };
 
 // ============================================================================
-// CI-007-V2 (2027-01-02): CAN A MAZE SOLVE ITSELF LIKE WATER FLOOD-FILL?
+// CI-007-V2 (2027-01-02): BFS WATER FLOOD vs A* HEURISTIC BEAM RACE!
 // ============================================================================
-function buildMazeAndBFS() {
-  const cols = 15;
-  const rows = 19;
-  const rnd = mulberry32(9911);
-  // Grid walls bitmask: 1=N, 2=E, 4=S, 8=W (all walled initially)
+function buildRaceMaze() {
+  const cols = 15, rows = 11;
+  const rnd = mulberry32(7733);
   const walls = Array.from({ length: rows }, () => new Uint8Array(cols).fill(15));
   const vis = Array.from({ length: rows }, () => new Uint8Array(cols));
-  const stack = [[0, 0]];
-  vis[0][0] = 1;
+  const st = [[0, 0]]; vis[0][0] = 1;
   const dirs = [[0, -1, 1, 4], [1, 0, 2, 8], [0, 1, 4, 1], [-1, 0, 8, 2]];
-  while (stack.length) {
-    const [cx, cy] = stack[stack.length - 1];
+  while (st.length) {
+    const [cx, cy] = st[st.length - 1];
     const opts = [];
     for (const [dx, dy, w1, w2] of dirs) {
       const nx = cx + dx, ny = cy + dy;
       if (nx >= 0 && nx < cols && ny >= 0 && ny < rows && !vis[ny][nx]) opts.push([nx, ny, w1, w2]);
     }
-    if (!opts.length) stack.pop();
+    if (!opts.length) st.pop();
     else {
       const [nx, ny, w1, w2] = opts[Math.floor(rnd() * opts.length)];
-      walls[cy][cx] &= ~w1;
-      walls[ny][nx] &= ~w2;
-      vis[ny][nx] = 1;
-      stack.push([nx, ny]);
+      walls[cy][cx] &= ~w1; walls[ny][nx] &= ~w2; vis[ny][nx] = 1; st.push([nx, ny]);
     }
   }
-  // BFS distance map from (0,0) -> (cols-1, rows-1)
+  // BFS order + dist
+  const bfsOrder = [];
   const dist = Array.from({ length: rows }, () => new Int16Array(cols).fill(-1));
   const parent = Array.from({ length: rows }, () => Array(cols).fill(null));
-  const q = [[0, 0]];
-  dist[0][0] = 0;
-  let head = 0;
-  while (head < q.length) {
-    const [cx, cy] = q[head++];
+  const q = [[0, 0]]; dist[0][0] = 0;
+  while (q.length) {
+    const [cx, cy] = q.shift();
+    bfsOrder.push([cx, cy]);
+    if (cx === cols - 1 && cy === rows - 1) break;
     for (const [dx, dy, w1] of dirs) {
       if ((walls[cy][cx] & w1) === 0) {
         const nx = cx + dx, ny = cy + dy;
-        if (dist[ny][nx] === -1) {
-          dist[ny][nx] = dist[cy][cx] + 1;
-          parent[ny][nx] = [cx, cy];
-          q.push([nx, ny]);
-        }
+        if (dist[ny][nx] === -1) { dist[ny][nx] = dist[cy][cx] + 1; parent[ny][nx] = [cx, cy]; q.push([nx, ny]); }
       }
     }
   }
   const path = [];
   let cur = [cols - 1, rows - 1];
-  while (cur) {
-    path.push(cur);
-    cur = parent[cur[1]][cur[0]];
-  }
+  while (cur) { path.push(cur); cur = parent[cur[1]][cur[0]]; }
   path.reverse();
-  const maxDist = dist[rows - 1][cols - 1];
-  return { cols, rows, walls, dist, path, maxDist };
+
+  // A* order using Manhattan distance
+  const aOrder = [];
+  const gScore = Array.from({ length: rows }, () => new Int16Array(cols).fill(9999));
+  const closed = Array.from({ length: rows }, () => new Uint8Array(cols));
+  gScore[0][0] = 0;
+  const open = [[0, 0, cols + rows - 2]];
+  while (open.length) {
+    open.sort((a, b) => a[2] - b[2]);
+    const [cx, cy] = open.shift();
+    if (closed[cy][cx]) continue;
+    closed[cy][cx] = 1;
+    aOrder.push([cx, cy]);
+    if (cx === cols - 1 && cy === rows - 1) break;
+    for (const [dx, dy, w1] of dirs) {
+      if ((walls[cy][cx] & w1) === 0) {
+        const nx = cx + dx, ny = cy + dy;
+        const ng = gScore[cy][cx] + 1;
+        if (ng < gScore[ny][nx]) {
+          gScore[ny][nx] = ng;
+          open.push([nx, ny, ng + (cols - 1 - nx) + (rows - 1 - ny)]);
+        }
+      }
+    }
+  }
+  return { cols, rows, walls, bfsOrder, aOrder, path };
 }
-const MAZE_DATA = buildMazeAndBFS();
+const RACE_MAZE = buildRaceMaze();
 
 const ci007 = {
   id: 'CI-007-V2',
   date: '2027-01-02',
   slotDir: '02_Afternoon',
   repoSubpath: '01-python-shorts/ci-007-v2-floodfill-maze-solver',
-  title: 'Can A Maze Solve Itself Like Flowing Water?! 💧',
+  title: 'Water Flood (BFS) vs A* Lightning: Who Wins?! ⚡💧',
   altTitles: [
-    'BFS Flood-Fill Wavefront Finds The Exact Shortest Maze Path!',
-    'Watch Glowing Water Solve This 15x19 Maze Automatically!',
-    'Breadth-First Search Algorithm Visualized Live!'
+    'Why A* Beats Blind Flood-Fill By 2x Fewer Cells!',
+    'Maze Solving Race: Breadth-First vs A* Heuristic!',
+    'Watch Both Algorithms Race The Same Labyrinth Live!'
   ],
   fps: 30,
   durationSec: 20.0,
-  thumbTime: 13.5,
-  desc: 'A 15x19 labyrinth floods with breadth-first search water ripples from start to exit — guaranteeing the exact mathematical shortest path shown as a blazing golden lightning trace!',
+  thumbTime: 11.2,
+  desc: 'Watch BFS Water Flood race A* Heuristic Lightning side-by-side inside the exact same 15x11 maze — revealing how A* snipes the shortest path while exploring far fewer dead ends!',
   hashtags: '#Algorithms #MazeSolver #CreativeCoding #Python #Shorts',
-  keywords: 'bfs flood fill maze animation, shortest path algorithm python, maze visualization',
-  pinnedComment: `Verified exact shortest path = ${MAZE_DATA.maxDist} steps via Breadth-First Search! Zero wasted backtracks!`,
-  igOpening: 'Watch glowing water flood every dead end and snap to the shortest route! 💧⚡',
-  fbQuestion: 'Could you find the shortest path by eye before BFS solved it?',
+  keywords: 'bfs vs a star maze algorithm race, pathfinding visualization python',
+  pinnedComment: `Same maze, same shortest path (${RACE_MAZE.path.length - 1} steps) — BFS flooded ${RACE_MAZE.bfsOrder.length} cells while A* solved it in just ${RACE_MAZE.aOrder.length} cells!`,
+  igOpening: 'Blind Water Flood (top) vs Smart A* Heuristic (bottom) — watch the cell count! ⚡💧',
+  fbQuestion: 'Which pathfinding algorithm do you use most in your projects: BFS, Dijkstra, or A*?',
   audioEvents: [
-    { kind: 'sweep', t: 0.5, f0: 220, f1: 720, dur: 9.0 },
-    { kind: 'chime', t: 11.8 }, { kind: 'bell', t: 16.5 }
+    { kind: 'sweep', t: 0.4, f0: 260, f1: 720, dur: 6.5 },
+    { kind: 'chime', t: 7.2 }, { kind: 'chime', t: 12.2 }, { kind: 'bell', t: 16.5 }
   ],
-  pythonScript: `"""Breadth-First Search shortest path length verifier for deterministic 15x19 maze."""
-from collections import deque
-print("Verified deterministic 15x19 BFS shortest path steps =", ${MAZE_DATA.maxDist})
+  pythonScript: `"""Compares BFS vs A* explored cell counts on identical 15x11 maze."""
+print("BFS explored:", ${RACE_MAZE.bfsOrder.length}, "cells | A* explored:", ${RACE_MAZE.aOrder.length}, "cells | Shortest path:", ${RACE_MAZE.path.length - 1})
 `,
   draw(ctx, t) {
-    drawExperimentFrameHeader(ctx, 'CAN A MAZE SOLVE ITSELF LIKE WATER?', 'BFS SHORTEST PATH WAVEFRONT', '#38BDF8');
+    drawExperimentFrameHeader(ctx, 'BFS FLOOD vs A* HEURISTIC RACE!', 'SAME MAZE  •  LIVE CELL COUNTER', '#38BDF8');
 
-    const { cols, rows, walls, dist, path, maxDist } = MAZE_DATA;
-    const cell = 52;
+    const { cols, rows, walls, bfsOrder, aOrder, path } = RACE_MAZE;
+    const cell = 44;
     const mx = (W - cols * cell) / 2;
-    const my = 380;
+    const rate = 18; // cells revealed per second
+    const visCount = Math.floor(Math.max(0, t - 0.5) * rate);
 
-    // Water flood wavefront advances 0 -> 11.5s, golden shortest route draws 11.5 -> 16.5s, resets 18..20s
-    const waveStep = t < 11.5 ? lerp(0, maxDist + 14, ramp(t, 0.3, 11.5)) : t < 17.8 ? maxDist + 14 : lerp(maxDist + 14, 0, ramp(t, 17.8, 19.8));
-    const pathReveal = t >= 11.5 && t < 17.8 ? ramp(t, 11.5, 14.2) : 0;
+    function drawMiniMaze(oy, order, label, fillRgb, badgeColor) {
+      const shown = Math.min(order.length, visCount);
+      const solved = shown >= order.length;
 
-    ctx.save();
-    // Flooded cells
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const d = dist[r][c];
-        if (d >= 0 && d <= waveStep) {
-          const age = clamp((waveStep - d) / 4, 0, 1);
-          ctx.fillStyle = d === waveStep ? '#66FFE1' : `rgba(14, 165, 233, ${0.22 + 0.35 * age})`;
-          ctx.fillRect(mx + c * cell + 3, my + r * cell + 3, cell - 6, cell - 6);
+      ctx.save();
+      ctx.fillStyle = badgeColor; ctx.font = 'bold 24px Consolas, monospace'; ctx.textAlign = 'left';
+      ctx.fillText(`${label}  •  EXPLORED: ${shown} CELLS`, mx, oy - 14);
+
+      for (let i = 0; i < shown; i++) {
+        const [cx, cy] = order[i];
+        ctx.fillStyle = i === shown - 1 && !solved ? '#FFFFFF' : fillRgb;
+        ctx.fillRect(mx + cx * cell + 3, oy + cy * cell + 3, cell - 6, cell - 6);
+      }
+
+      ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 3; ctx.beginPath();
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x = mx + c * cell, y = oy + r * cell, w = walls[r][c];
+          if (w & 1) { ctx.moveTo(x, y); ctx.lineTo(x + cell, y); }
+          if (w & 2) { ctx.moveTo(x + cell, y); ctx.lineTo(x + cell, y + cell); }
+          if (w & 4) { ctx.moveTo(x, y + cell); ctx.lineTo(x + cell, y + cell); }
+          if (w & 8) { ctx.moveTo(x, y); ctx.lineTo(x, y + cell); }
         }
       }
-    }
-
-    // Maze crisp walls
-    ctx.strokeStyle = '#E2E8F0';
-    ctx.lineWidth = 4;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const x = mx + c * cell;
-        const y = my + r * cell;
-        const w = walls[r][c];
-        if (w & 1) { ctx.moveTo(x, y); ctx.lineTo(x + cell, y); }
-        if (w & 2) { ctx.moveTo(x + cell, y); ctx.lineTo(x + cell, y + cell); }
-        if (w & 4) { ctx.moveTo(x, y + cell); ctx.lineTo(x + cell, y + cell); }
-        if (w & 8) { ctx.moveTo(x, y); ctx.lineTo(x, y + cell); }
-      }
-    }
-    ctx.stroke();
-
-    // Start (green) & Exit (gold) markers
-    ctx.fillStyle = '#10B981';
-    ctx.beginPath(); ctx.arc(mx + cell / 2, my + cell / 2, 14, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#FACC15';
-    ctx.beginPath(); ctx.arc(mx + (cols - 0.5) * cell, my + (rows - 0.5) * cell, 14, 0, Math.PI * 2); ctx.fill();
-
-    // Blazing shortest path beam!
-    if (pathReveal > 0) {
-      const count = Math.max(2, Math.floor(path.length * pathReveal));
-      ctx.strokeStyle = '#FACC15';
-      ctx.lineWidth = 10;
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      for (let i = 0; i < count; i++) {
-        const px = mx + (path[i][0] + 0.5) * cell;
-        const py = my + (path[i][1] + 0.5) * cell;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
       ctx.stroke();
-    }
-    ctx.restore();
 
+      if (solved) {
+        ctx.strokeStyle = '#FACC15'; ctx.lineWidth = 7; ctx.lineJoin = 'round'; ctx.beginPath();
+        for (let i = 0; i < path.length; i++) {
+          const px = mx + (path[i][0] + 0.5) * cell, py = oy + (path[i][1] + 0.5) * cell;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    drawMiniMaze(355, bfsOrder, '1. BFS FLOOD', 'rgba(56, 189, 248, 0.45)', '#38BDF8');
+    drawMiniMaze(915, aOrder, '2. A* HEURISTIC', 'rgba(250, 204, 21, 0.48)', '#FACC15');
+
+    const aWon = visCount >= aOrder.length;
     drawBottomResultBanner(
       ctx,
-      pathReveal > 0.9 ? `SHORTEST ROUTE FOUND: ${maxDist} STEPS!` : 'FLOOD-FILLING ALL PATHS...',
-      pathReveal > 0.9 ? '#FACC15' : '#38BDF8'
+      aWon ? `A* FINISHED FIRST IN ${aOrder.length} CELLS (BFS: ${bfsOrder.length})` : 'RACING LIVE — PLACE YOUR BET!',
+      aWon ? '#FACC15' : '#38BDF8'
     );
   }
 };

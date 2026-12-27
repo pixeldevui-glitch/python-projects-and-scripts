@@ -16,7 +16,11 @@
   },
   {
     "kind": "firework",
-    "t": 10.5
+    "t": 9.8
+  },
+  {
+    "kind": "firework",
+    "t": 12.6
   },
   {
     "kind": "sweep",

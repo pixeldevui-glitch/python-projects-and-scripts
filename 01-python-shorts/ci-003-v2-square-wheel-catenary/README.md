@@ -1,4 +1,4 @@
-# CI-003-V2 — Can A SQUARE Wheel Roll Perfectly Smoothly?! 🟦
+# CI-003-V2 — Can A SQUARE Wheel Roll With Zero Bounce?! 🟦
 
 ## Run Animation
 ```bash

@@ -34,7 +34,7 @@
     } else {
       const start = performance.now();
       function tick(now) {
-        const t = ((now - start) / 1000) % 18;
+        const t = ((now - start) / 1000) % 20;
         ep.draw(ctx, t);
         requestAnimationFrame(tick);
       }

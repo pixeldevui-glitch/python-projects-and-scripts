@@ -1,4 +1,4 @@
-# CI-007-V2 — Can A Maze Solve Itself Like Flowing Water?! 💧
+# CI-007-V2 — Water Flood (BFS) vs A* Lightning: Who Wins?! ⚡💧
 
 ## Run Animation
 ```bash

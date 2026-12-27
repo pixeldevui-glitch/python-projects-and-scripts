@@ -1,4 +1,4 @@
-# CI-006-V2 — Coding Real 2027 Fireworks Physics! 🎆
+# CI-006-V2 — Coding Real 2027 Fireworks + Water Reflections! 🎆
 
 ## Run Animation
 ```bash

@@ -5,7 +5,7 @@ const { spawn, execFileSync } = require('child_process');
 const puppeteer = require('puppeteer-core');
 
 const FPS = 30;
-const DURATION_SEC = 18;
+const DURATION_SEC = 20;
 const TOTAL_FRAMES = Math.round(DURATION_SEC * FPS);
 
 function getMime(f) {
@@ -32,7 +32,7 @@ async function main() {
   await page.setViewport({ width: 1080, height: 1920, deviceScaleFactor: 1 });
   await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html?render=1', { waitUntil: 'networkidle0' });
   await page.waitForFunction(() => window.__ready === true);
-  await page.evaluate(() => window.__renderAt(10.5));
+  await page.evaluate(() => window.__renderAt(11.2));
   await page.screenshot({ path: path.join(outDir, 'Thumbnail.png'), type: 'png' });
   const ff = spawn('ffmpeg', [
     '-y', '-f', 'image2pipe', '-vcodec', 'mjpeg', '-r', String(FPS), '-i', 'pipe:0', '-i', wav,

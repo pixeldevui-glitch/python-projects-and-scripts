@@ -1,4 +1,4 @@
-# CI-004-V2 — Which Bar Is Darker? Your Brain Is Lying! 🤯
+# CI-004-V2 — Which Pillar Is Bigger & Brighter? BOTH ARE IDENTICAL! 🤯
 
 ## Run Animation
 ```bash

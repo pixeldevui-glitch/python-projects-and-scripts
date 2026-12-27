@@ -1,4 +1,4 @@
-# CI-002-V2 — 10,000 Particles Morph Into A Flying Dragon! 🐉
+# CI-002-V2 — 10,000 Particles Form A Fire-Breathing Dragon! 🐉🔥
 
 ## Run Animation
 ```bash
