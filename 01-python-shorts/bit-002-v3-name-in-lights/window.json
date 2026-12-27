@@ -1,0 +1,63 @@
+{
+  "base": "1900-Name-in-Lights.mp4",
+  "final": "1900-Name-in-Lights-Code.mp4",
+  "seconds": 14,
+  "marks": [
+    [
+      0,
+      "lights.py",
+      [
+        53,
+        54
+      ]
+    ],
+    [
+      2.41,
+      "lights.py",
+      [
+        57,
+        58
+      ]
+    ],
+    [
+      4.22,
+      "lights.py",
+      [
+        48,
+        49
+      ]
+    ],
+    [
+      5.53,
+      "lights.py",
+      [
+        75,
+        76
+      ]
+    ],
+    [
+      7.76,
+      "lights.py",
+      [
+        80,
+        81
+      ]
+    ],
+    [
+      9.99,
+      "lights.py",
+      [
+        97,
+        98
+      ]
+    ],
+    [
+      12.04,
+      "lights.py",
+      [
+        97,
+        98
+      ]
+    ]
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "base": "0800-Eight-Characters.mp4",
+  "final": "0800-Eight-Characters-Code.mp4",
+  "seconds": 17,
+  "marks": [
+    [
+      0,
+      "render.py",
+      [
+        136,
+        137
+      ]
+    ],
+    [
+      1.8,
+      "render.py",
+      [
+        135,
+        136
+      ]
+    ],
+    [
+      5,
+      "render.py",
+      [
+        172,
+        173
+      ]
+    ],
+    [
+      7.67,
+      "render.py",
+      [
+        174,
+        175
+      ]
+    ],
+    [
+      10.18,
+      "render.py",
+      [
+        112,
+        113
+      ]
+    ],
+    [
+      12.65,
+      "render.py",
+      [
+        189,
+        190
+      ]
+    ],
+    [
+      14.52,
+      "render.py",
+      [
+        148,
+        152
+      ]
+    ]
+  ]
+}
